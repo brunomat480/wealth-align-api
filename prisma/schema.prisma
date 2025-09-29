@@ -1,0 +1,88 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Client {
+  id        Int      @id @default(autoincrement())
+  name      String
+  createdAt DateTime @default(now())
+
+  allocations  Allocation[]
+  simulations  Simulation[]
+  transactions Transaction[]
+  insurances   Insurance[]
+}
+
+model Allocation {
+  id       Int      @id @default(autoincrement())
+  clientId Int
+  type     String
+  name     String
+  value    Float
+  date     DateTime
+
+  financingStart DateTime?
+  installments   Int?
+  interestRate   Float?
+  downPayment    Float?
+
+  client Client @relation(fields: [clientId], references: [id])
+}
+
+model Simulation {
+  id        Int      @id @default(autoincrement())
+  clientId  Int
+  name      String
+  startDate DateTime
+  realRate  Float
+  situation String
+  createdAt DateTime @default(now())
+
+  client   Client    @relation(fields: [clientId], references: [id])
+  versions Version[]
+}
+
+model Version {
+  id           Int      @id @default(autoincrement())
+  simulationId Int
+  createdAt    DateTime @default(now())
+  warning      Boolean  @default(false)
+
+  simulation Simulation @relation(fields: [simulationId], references: [id])
+}
+
+model Transaction {
+  id        Int       @id @default(autoincrement())
+  clientId  Int
+  type      String
+  value     Float
+  frequency String
+  startDate DateTime
+  endDate   DateTime?
+
+  client Client @relation(fields: [clientId], references: [id])
+}
+
+model Insurance {
+  id             Int      @id @default(autoincrement())
+  clientId       Int
+  name           String
+  startDate      DateTime
+  durationMonths Int
+  monthlyPremium Float
+  insuredValue   Float
+
+  client Client @relation(fields: [clientId], references: [id])
+}
